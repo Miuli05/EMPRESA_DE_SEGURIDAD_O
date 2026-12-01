@@ -178,6 +178,25 @@ $puedeRegistrar = $seleccionado === 'puestos';
         <?php endforeach; ?>
     </nav>
 
+    <?php
+$formularios = [
+    'puestos' => 'formulario_puesto.php',
+    'turnos' => 'formulario_turno.php',
+    'asignaciones' => 'formulario_asignacion.php',
+    'incidencias' => 'formulario_incidencia.php',
+    'seguimientos' => 'formulario_seguimiento.php',
+    'notificaciones' => 'formulario_notificaciones.php'
+];
+?>
+
+<?php if (isset($formularios[$seleccionado])): ?>
+    <p>
+        <a href="app/vistas/<?= $h($formularios[$seleccionado]) ?>">
+            Abrir formulario de <?= $h($modulo['titulo']) ?>
+        </a>
+    </p>
+<?php endif; ?>
+
     <main>
         <section>
             <h2><?= $h($modulo['titulo']) ?></h2>
