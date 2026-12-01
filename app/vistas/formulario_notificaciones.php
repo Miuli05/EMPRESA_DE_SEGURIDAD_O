@@ -6,7 +6,7 @@ $mensaje = '';
 $error = '';
 $notificaciones = [];
 $titulo = 'Listado de notificaciones';
-
+$cantidadPendientes = null;
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int) ($_POST['notificacion_id'] ?? 0);
@@ -18,9 +18,15 @@ try {
         $dato = $controlador->buscarPorId((int) $_GET['buscar_id']);
         $notificaciones = $dato ? [$dato] : [];
         $titulo = 'Resultado de búsqueda';
-    } elseif (isset($_GET['destinatario_id']) && $_GET['destinatario_id'] !== '') {
-        $notificaciones = $controlador->listarPendientes((int) $_GET['destinatario_id']);
-        $titulo = 'Notificaciones pendientes';
+    
+} elseif (isset($_GET['destinatario_id']) && $_GET['destinatario_id'] !== '') {
+    $destinatarioId = (int) $_GET['destinatario_id'];
+
+    $notificaciones = $controlador->listarPendientes($destinatarioId);
+    $cantidadPendientes = $controlador->contarPendientes($destinatarioId);
+
+    $titulo = 'Notificaciones pendientes';
+
     } else {
         $notificaciones = $controlador->listar();
     }
@@ -77,6 +83,7 @@ function mostrarNotificacion($valor): string
 
     <section>
         <h2>Marcar notificación como leída</h2>
+
         <form method="post">
             <label for="notificacion_id">ID de notificación</label>
             <input id="notificacion_id" type="number" name="notificacion_id" min="1" required>
@@ -85,8 +92,18 @@ function mostrarNotificacion($valor): string
     </section>
 
     <section>
-        <h2><?= mostrarNotificacion($titulo) ?></h2>
-        <p><a href="formulario_notificaciones.php">Mostrar todas</a></p>
+        
+<section>
+    <h2><?= mostrarNotificacion($titulo) ?></h2>
+
+    <?php if ($cantidadPendientes !== null): ?>
+        <p>
+            Cantidad de notificaciones pendientes:
+            <strong><?= mostrarNotificacion($cantidadPendientes) ?></strong>
+        </p>
+    <?php endif; ?>
+
+    <p><a href="formulario_notificaciones.php">Mostrar todas</a></p>
         <table>
             <tr><th>ID</th><th>Turno</th><th>Destinatario</th><th>Fecha</th><th>Leída (0/1)</th></tr>
             <?php foreach ($notificaciones as $fila): ?>
