@@ -1,15 +1,17 @@
 <?php
-require_once "../modelos/Turno.php";
-require_once "../modelos/Asignacion.php";
+require_once __DIR__ . '/../modelos/Turno.php';
+require_once __DIR__ . '/../modelos/Asignacion.php';
 
 $turnoModel = new Turno();
 $asignacionModel = new Asignacion();
 
 $turnosDisponibles = $turnoModel->listar();
+$asignaciones = $asignacionModel->listar();
 ?>
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Asignacion de Vigilantes</title>
 </head>
 <body>
@@ -23,7 +25,7 @@ $turnosDisponibles = $turnoModel->listar();
         <p style="color: red;"><b>Error:</b> <?php echo htmlspecialchars($_GET['error']); ?></p>
     <?php endif; ?>
 
-    <form action="../controladores/ControladorAsignacion.php" method="POST">
+    <form action="../controladores/ControladorAsignaciones.php" method="POST">
         <label>Fecha de Asignacion:</label>
         <input type="date" name="fecha_asignacion" required><br><br>
 
@@ -32,8 +34,8 @@ $turnosDisponibles = $turnoModel->listar();
             <option value="">Seleccione un turno</option>
             <?php if($turnosDisponibles): ?>
                 <?php foreach($turnosDisponibles as $turno): ?>
-                    <option value="<?php echo $turno['id']; ?>">
-                        <?php echo "Turno ID: " . $turno['id'] . " | Inicio: " . $turno['fecha_inicio'] . " | Fin: " . $turno['fecha_fin']; ?>
+                    <option value="<?php echo htmlspecialchars($turno['id']); ?>">
+                        <?php echo "Turno ID: " . htmlspecialchars($turno['id']) . " | Inicio: " . htmlspecialchars($turno['fecha_inicio']) . " | Fin: " . htmlspecialchars($turno['fecha_fin']); ?>
                     </option>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -50,26 +52,18 @@ $turnosDisponibles = $turnoModel->listar();
     <h3>Datos de Asignaciones</h3>
     <table border="1" cellpadding="5">
         <tr>
-            <th>ID Asignacioón</th>
+            <th>ID Asignación</th>
             <th>Fecha de Asignacion</th>
             <th>ID Turno</th>
             <th>ID Vigilante</th>
         </tr>
-        <?php
-        $c = new Conn();
-        $con = $c->conectar();
-        $query = $con->query("SELECT * FROM asignaciones ORDER BY id DESC");
-        $asignaciones = $query->fetchAll(PDO::FETCH_ASSOC);
-        $c->cerrar();
-        ?>
-
         <?php if(!empty($asignaciones)): ?>
             <?php foreach($asignaciones as $row): ?>
                 <tr>
-                    <td><?php echo $row['id']; ?></td>
-                    <td><?php echo $row['fecha_asignacion']; ?></td>
-                    <td><?php echo $row['turno_id']; ?></td>
-                    <td><?php echo $row['vigilante_id']; ?></td>
+                    <td><?php echo htmlspecialchars($row['id']); ?></td>
+                    <td><?php echo htmlspecialchars($row['fecha_asignacion']); ?></td>
+                    <td><?php echo htmlspecialchars($row['turno_id']); ?></td>
+                    <td><?php echo htmlspecialchars($row['vigilante_id']); ?></td>
                 </tr>
             <?php endforeach; ?>
         <?php else: ?>
