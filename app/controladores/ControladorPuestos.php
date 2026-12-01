@@ -19,16 +19,41 @@ class ControladorPuestos
         return $puesto->buscarPorId($id);
     }
 
-    public function registrarPuesto(string $nombre, string $ubicacion, int $supervisorId): int
-    {
-        $nombre = trim($nombre);
-        $ubicacion = trim($ubicacion);
+    
+    public function registrarPuesto(
+    string $nombre,
+    string $ubicacion,
+    int $supervisorId
+    ): int {
+    $nombre = trim($nombre);
+    $ubicacion = trim($ubicacion);
 
-        if ($nombre === '' || $ubicacion === '' || $supervisorId <= 0) {
-            throw new InvalidArgumentException('Complete correctamente los datos del puesto.');
-        }
+    if ($nombre === '') {
+    throw new InvalidArgumentException(
+        'Ingrese el nombre del puesto.'
+    );
+}
 
-        $puesto = new Puesto();
-        return $puesto->registrar($nombre, $ubicacion, $supervisorId);
+    if ($ubicacion === '') {
+    throw new InvalidArgumentException(
+        'Ingrese la ubicación del puesto.'
+    );
+}
+
+    if ($supervisorId <= 0) {
+        throw new InvalidArgumentException(
+            'Seleccione un supervisor válido.'
+        );
     }
+
+    if (preg_match('/[\x00-\x1F\x7F]/', $nombre . $ubicacion)) {
+        throw new InvalidArgumentException(
+            'Los datos no pueden contener caracteres de control.'
+        );
+    }
+
+    $puesto = new Puesto();
+    return $puesto->registrar($nombre, $ubicacion, $supervisorId);
+}
+
 }
