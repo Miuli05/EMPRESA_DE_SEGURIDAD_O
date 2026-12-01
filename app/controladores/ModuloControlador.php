@@ -1,4 +1,3 @@
-
 <?php
 class ModuloControlador
 {
@@ -56,23 +55,36 @@ class ModuloControlador
         return $puesto->registrar($nombre, $ubicacion, $supervisorId);
     }
 
-    
-public function registrarTurno(int $puestoId, string $inicio, string $fin, ?int $creadoPor = null): int
-{
-    if ($puestoId <= 0) {
-        throw new InvalidArgumentException('Seleccione un puesto válido.');
+    public function registrarTurno(int $puestoId, string $inicio, string $fin, ?int $creadoPor = null): int
+    {
+        if ($puestoId <= 0) {
+            throw new InvalidArgumentException('Seleccione un puesto válido.');
+        }
+
+        require_once __DIR__ . '/../modelos/Turno.php';
+
+        $turno = new Turno();
+
+        return $turno->registrar(
+            $puestoId,
+            $inicio,
+            $fin,
+            $creadoPor
+        );
     }
 
-    require_once __DIR__ . '/../modelos/Turno.php';
+    public function registrarVigilante(int $usuarioId, string $codigo): int
+    {
+        $codigo = trim($codigo);
 
-    $turno = new Turno();
+        if ($usuarioId <= 0 || $codigo === '') {
+            throw new InvalidArgumentException('Complete correctamente los datos del vigilante.');
+        }
 
-    return $turno->registrar(
-        $puestoId,
-        $inicio,
-        $fin,
-        $creadoPor
-    );
-}
+        require_once __DIR__ . '/vigilanteController.php';
 
+        $vigilante = new VigilanteController();
+
+        return $vigilante->registrar($usuarioId, $codigo);
+    }
 }

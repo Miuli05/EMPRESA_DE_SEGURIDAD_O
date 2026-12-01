@@ -19,13 +19,12 @@ $modulos = [
         ],
         'columnas' => ['id', 'nombre', 'correo', 'rol', 'activo']
     ],
-    'vigilantes' => [
+   'vigilantes' => [
         'titulo' => 'Vigilantes',
         'modelo' => 'Vigilante',
         'campos' => [
             'usuario_id' => 'ID de usuario',
-            'codigo' => 'Código',
-            'estado' => 'Estado'
+            'codigo' => 'Código'
         ],
         'columnas' => ['id', 'usuario_id', 'codigo', 'estado']
     ],
@@ -102,7 +101,7 @@ $controlador = new ModuloControlador();
 $errorFormulario = null;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    if ($seleccionado !== 'puestos') {
+    if (!in_array($seleccionado, ['puestos', 'vigilantes'], true)) {
         http_response_code(405);
         $errorFormulario = 'Esta operación no está disponible.';
     } elseif (
@@ -116,45 +115,74 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errorFormulario = 'La solicitud no es válida.';
     } else {
         try {
-            $nombre = $_POST['nombre'] ?? '';
-            $ubicacion = $_POST['ubicacion'] ?? '';
-            $supervisor = $_POST['supervisor_id'] ?? null;
+            if ($seleccionado === 'puestos') {
+                $nombre = $_POST['nombre'] ?? '';
+                $ubicacion = $_POST['ubicacion'] ?? '';
+                $supervisor = $_POST['supervisor_id'] ?? null;
 
-            if (
-                !is_string($nombre) ||
-                !is_string($ubicacion) ||
-                !is_string($supervisor)
-            ) {
-                throw new InvalidArgumentException('Datos incorrectos.');
+                if (
+                    !is_string($nombre) ||
+                    !is_string($ubicacion) ||
+                    !is_string($supervisor)
+                ) {
+                    throw new InvalidArgumentException('Datos incorrectos.');
+                }
+
+                $supervisorId = filter_var(
+                    $supervisor,
+                    FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]
+                );
+
+                if ($supervisorId === false) {
+                    throw new InvalidArgumentException('Ingrese un supervisor válido.');
+                }
+
+                $controlador->registrarPuesto(
+                    trim($nombre),
+                    trim($ubicacion),
+                    $supervisorId
+                );
+
+                $_SESSION['aviso'] = 'Puesto registrado correctamente.';
+                header('Location: ?modulo=puestos', true, 303);
+                exit;
             }
 
-            $supervisorId = filter_var(
-                $supervisor,
-                FILTER_VALIDATE_INT,
-                ['options' => ['min_range' => 1]]
-            );
+            if ($seleccionado === 'vigilantes') {
+                $usuario = $_POST['usuario_id'] ?? null;
+                $codigo = $_POST['codigo'] ?? '';
 
-            if ($supervisorId === false) {
-                throw new InvalidArgumentException('Ingrese un supervisor válido.');
+                if (!is_string($usuario) || !is_string($codigo)) {
+                    throw new InvalidArgumentException('Datos incorrectos.');
+                }
+
+                $usuarioId = filter_var(
+                    $usuario,
+                    FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]
+                );
+
+                if ($usuarioId === false) {
+                    throw new InvalidArgumentException('Ingrese un ID de usuario válido.');
+                }
+
+                $controlador->registrarVigilante(
+                    $usuarioId,
+                    trim($codigo)
+                );
+
+                $_SESSION['aviso'] = 'Vigilante registrado correctamente.';
+                header('Location: ?modulo=vigilantes', true, 303);
+                exit;
             }
-
-            $controlador->registrarPuesto(
-                trim($nombre),
-                trim($ubicacion),
-                $supervisorId
-            );
-
-            $_SESSION['aviso'] = 'Puesto registrado correctamente.';
-
-            header('Location: ?modulo=puestos', true, 303);
-            exit;
 
         } catch (InvalidArgumentException | DomainException $error) {
             $errorFormulario = $error->getMessage();
 
         } catch (PDOException $error) {
             error_log($error->getMessage());
-            $errorFormulario = 'No se pudo guardar el puesto.';
+            $errorFormulario = 'No se pudo guardar el registro.';
         }
     }
 }

@@ -1,10 +1,9 @@
-
 <?php
 $h = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 $modulo = $modulos[$seleccionado];
 $filas = $datos['filas'];
-$puedeRegistrar = $seleccionado === 'puestos';
+$puedeRegistrar = in_array($seleccionado, ['puestos', 'vigilantes'], true);
 ?>
 
 <!DOCTYPE html>
@@ -189,17 +188,22 @@ $puedeRegistrar = $seleccionado === 'puestos';
             <?php endif; ?>
 
             <?php if ($puedeRegistrar): ?>
-                <p class="nota">Ingrese los datos del puesto de vigilancia.</p>
+                <p class="nota">
+                    <?= $seleccionado === 'vigilantes'
+                        ? 'Ingrese los datos del vigilante.'
+                        : 'Ingrese los datos del puesto de vigilancia.' ?>
+                </p>
 
-                <form method="post" action="?modulo=puestos">
+                <form method="post" action="?modulo=<?= $h($seleccionado) ?>">
                     <?php foreach ($modulo['campos'] as $campo => $etiqueta): ?>
+                        <?php $esNumerico = in_array($campo, ['supervisor_id', 'usuario_id'], true); ?>
                         <label>
                             <?= $h($etiqueta) ?>
                             <input
-                                type="<?= $campo === 'supervisor_id' ? 'number' : 'text' ?>"
+                                type="<?= $esNumerico ? 'number' : 'text' ?>"
                                 name="<?= $h($campo) ?>"
                                 placeholder="<?= $h($etiqueta) ?>"
-                                <?= $campo === 'supervisor_id' ? 'min="1"' : '' ?>
+                                <?= $esNumerico ? 'min="1"' : '' ?>
                                 required
                             >
                         </label>
@@ -211,7 +215,9 @@ $puedeRegistrar = $seleccionado === 'puestos';
                         value="<?= $h($_SESSION['token_formulario']) ?>"
                     >
 
-                    <button type="submit">Guardar puesto</button>
+                    <button type="submit">
+                        <?= $seleccionado === 'vigilantes' ? 'Guardar vigilante' : 'Guardar puesto' ?>
+                    </button>
                 </form>
 
             <?php else: ?>
