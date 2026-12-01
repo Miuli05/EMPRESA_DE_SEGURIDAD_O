@@ -38,4 +38,19 @@ class ControladorNotificaciones
         $notificacion = new Notificacion();
         return $notificacion->marcarLeida($id);
     }
+
+
+
+public function contarPendientes(int $destinatarioId): int
+{
+    if ($destinatarioId <= 0) {
+        throw new InvalidArgumentException(
+            'Ingrese un destinatario válido.'
+        );
+    }
+
+    $notificacion = new Notificacion();
+    return $notificacion->contarPendientes($destinatarioId);
+}
+
 }

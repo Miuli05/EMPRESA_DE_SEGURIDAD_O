@@ -54,4 +54,16 @@ class Notificacion extends ModeloBase {
         return $actualizar->rowCount() > 0;
         }
     
+    
+public function contarPendientes(int $destinatarioId): int
+{
+    $sql = "SELECT COUNT(*) FROM notificaciones
+            WHERE destinatario_id = :id AND leida = 0";
+
+    $consulta = $this->db->prepare($sql);
+    $consulta->execute(["id" => $destinatarioId]);
+
+    return (int) $consulta->fetchColumn();
+}
+
 }
