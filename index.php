@@ -2,6 +2,11 @@
 <?php
 session_start();
 
+if(empty($_SESSION['usuario'])) {
+    header('Location: app/vistas/usuarioVistas.php');
+    exit;
+}
+
 require_once __DIR__ . '/app/controladores/ModuloControlador.php';
 
 if (empty($_SESSION['token_formulario'])) {

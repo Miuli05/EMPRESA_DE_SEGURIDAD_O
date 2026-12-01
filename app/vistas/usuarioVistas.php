@@ -48,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($sesion) {
                 $_SESSION['usuario'] = $sesion;
                 $mensaje = 'Sesión iniciada como ' . htmlspecialchars($sesion['nombre']) . ' (' . htmlspecialchars($sesion['rol']) . ').';
+                header('Location: ../../index.php');
+                exit;
             } else {
                 $error = 'Correo o contraseña incorrectos.';
             }
