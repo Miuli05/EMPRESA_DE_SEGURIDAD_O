@@ -2,6 +2,11 @@
 <?php
 session_start();
 
+if(empty($_SESSION['usuario'])) {
+    header('Location: app/vistas/usuarioVistas.php');
+    exit;
+}
+
 require_once __DIR__ . '/app/controladores/ModuloControlador.php';
 
 if (empty($_SESSION['token_formulario'])) {
@@ -14,10 +19,10 @@ $modulos = [
         'modelo' => 'Usuario',
         'campos' => [
             'nombre' => 'Nombre completo',
-            'correo' => 'Correo',
-            'rol' => 'Rol'
+            'rol' => 'Rol',
+            'activo' => 'Estado'
         ],
-        'columnas' => ['id', 'nombre', 'correo', 'rol', 'activo']
+        'columnas' => ['nombre', 'rol', 'activo']
     ],
    'vigilantes' => [
         'titulo' => 'Vigilantes',
