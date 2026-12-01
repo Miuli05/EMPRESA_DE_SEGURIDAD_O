@@ -88,11 +88,3 @@ CREATE TABLE IF NOT EXISTS notificaciones (
 
 
 
-INSERT IGNORE INTO usuarios (id, nombre, correo, clave_hash, rol, activo) VALUES
-(1, 'Carlos Mendoza', 'carlos.supervisor@seguridad.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'supervisor', TRUE),
-(2, 'Juan Pérez', 'juan.vigilante@seguridad.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'vigilante', TRUE),
-(3, 'Luis Torres', 'luis.vigilante@seguridad.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'vigilante', TRUE);
-
-INSERT IGNORE INTO vigilantes (id, usuario_id, codigo, estado) VALUES
-(1, 2, 'VIG-001', 'activo'),
-(2, 3, 'VIG-002', 'activo');
