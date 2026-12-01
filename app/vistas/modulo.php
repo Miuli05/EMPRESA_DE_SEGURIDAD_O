@@ -165,6 +165,8 @@ $puedeRegistrar = $seleccionado === 'puestos';
         <h1>Sistema de Gestión de Seguridad Privada O</h1>
 
         <p>Control de usuarios, vigilantes, turnos y puestos de vigilancia</p>
+
+        <a href="logout.php">Cerrar sesión</a>
     </header>
 
     <nav aria-label="Módulos del sistema">
